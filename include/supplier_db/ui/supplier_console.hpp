@@ -2,6 +2,7 @@
 
 #include "supplier_db/services/supplier_service.hpp"
 #include "supplier_db/ui/terminal.hpp"
+#include "supplier_db/ui/truck_scene.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -44,7 +45,7 @@ private:
 
     services::SupplierService& supplierService_;
     Terminal terminal_;
-    std::size_t truckFrame_{0};
+    TruckScene truckScene_;
     std::istream& input_;
     std::ostream& output_;
 };
