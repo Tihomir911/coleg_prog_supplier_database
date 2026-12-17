@@ -51,4 +51,31 @@ endif()
 if(SUPPLIER_DATABASE_BUILD_TESTS)
     include(CTest)
     enable_testing()
+
+    add_executable(supplier_model_tests
+        tests/supplier_model_test.cpp
+        src/models/supplier.cpp
+    )
+
+    target_include_directories(supplier_model_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+
+    if(MSVC)
+        target_compile_options(supplier_model_tests PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(supplier_model_tests PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+            -Wconversion
+            -Wsign-conversion
+        )
+    endif()
+
+    add_test(
+        NAME supplier_model_tests
+        COMMAND supplier_model_tests
+    )
 endif()
