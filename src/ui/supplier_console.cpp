@@ -2,6 +2,7 @@
 
 #include <charconv>
 #include <cstdlib>
+#include <array>
 #include <istream>
 #include <optional>
 #include <ostream>
@@ -190,6 +191,7 @@ SupplierConsole::SupplierConsole(
 
 void SupplierConsole::run()
 {
+    terminal_.begin();
     bool running = true;
 
     while (running)
@@ -245,6 +247,7 @@ void SupplierConsole::run()
         }
     }
 
+    terminal_.end();
     output_ << ansi(accentColor)
             << "Работа приложения завершена."
             << ansi(resetColor) << '\n';
