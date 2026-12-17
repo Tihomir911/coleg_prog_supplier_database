@@ -2,6 +2,7 @@
 
 #include <pqxx/pqxx>
 
+#include <cstddef>
 #include <string>
 #include <utility>
 
@@ -54,7 +55,10 @@ std::vector<models::Supplier> SupplierRepository::listAll() const
         "ORDER BY name ASC, supplier_id ASC");
 
     std::vector<models::Supplier> suppliers;
-    suppliers.reserve(rows.size());
+    if (rows.size() > 0)
+    {
+        suppliers.reserve(static_cast<std::size_t>(rows.size()));
+    }
 
     for (const pqxx::row& row : rows)
     {
@@ -78,7 +82,10 @@ std::vector<models::Supplier> SupplierRepository::search(
         std::string{query});
 
     std::vector<models::Supplier> suppliers;
-    suppliers.reserve(rows.size());
+    if (rows.size() > 0)
+    {
+        suppliers.reserve(static_cast<std::size_t>(rows.size()));
+    }
 
     for (const pqxx::row& row : rows)
     {

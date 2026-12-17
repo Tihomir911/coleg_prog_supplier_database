@@ -139,6 +139,8 @@ export SUPPLIER_DB_CONN="host=127.0.0.1 port=5432 dbname=supplier_db user=suppli
 
 libpq reads the password from ~/.pgpass when password authentication is configured.
 
+In the interactive menu, choose **7 — Показать Nya Express** to open the optional terminal animation. Enter **0** and press Enter to return to the supplier menu; the regular supplier operations remain unchanged.
+
 ## Repository layout
 
 ```text
@@ -166,9 +168,23 @@ libpq reads the password from ~/.pgpass when password authentication is configur
     └── ui/
 ```
 
+## Testing
+
+A small automated test target validates supplier status serialization and parsing. The manual functional test matrix is maintained in [tests/TEST_PLAN.md](tests/TEST_PLAN.md).
+
+Run the automated checks with:
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug
+```
+
+Database-backed checks from the test plan must be performed against a dedicated local test database.
+
 ## Project status
 
-The backend layers and supplier console workflows have been implemented. Build and database integration verification are pending. Automated tests are intentionally deferred until the initial manual verification is complete.
+The PostgreSQL backend and supplier console workflows are implemented. The console uses a dark-terminal-friendly presentation with green accents and retains the numbered supplier operations described by the practice report. An optional Nya Express animation is available separately through menu option 7. Automated model tests are included; the complete manual verification matrix is still to be completed.
 
 ## Author
 

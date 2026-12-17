@@ -1,7 +1,10 @@
 #pragma once
 
 #include "supplier_db/services/supplier_service.hpp"
+#include "supplier_db/ui/terminal.hpp"
+#include "supplier_db/ui/truck_scene.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <iosfwd>
@@ -29,7 +32,7 @@ private:
     [[nodiscard]] bool readPositiveId(std::string_view prompt, std::int64_t& id);
     [[nodiscard]] bool readScore(int& score);
 
-    void printMenu() const;
+    void printMenu();
     void listSuppliers();
     void searchSuppliers();
     void addSupplier();
@@ -41,6 +44,8 @@ private:
     void printError(const std::exception& error) const;
 
     services::SupplierService& supplierService_;
+    Terminal terminal_;
+    TruckScene truckScene_;
     std::istream& input_;
     std::ostream& output_;
 };

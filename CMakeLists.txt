@@ -9,6 +9,7 @@ project(supplier_database
 option(SUPPLIER_DATABASE_BUILD_TESTS "Build automated tests" ON)
 
 find_package(PkgConfig REQUIRED)
+find_package(Threads REQUIRED)
 pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -24,6 +25,8 @@ add_executable(supplier_database
     src/repositories/supplier_repository.cpp
     src/services/supplier_service.cpp
     src/ui/supplier_console.cpp
+    src/ui/terminal.cpp
+    src/ui/truck_scene.cpp
 )
 
 target_include_directories(supplier_database
@@ -34,6 +37,7 @@ target_include_directories(supplier_database
 target_link_libraries(supplier_database
     PRIVATE
         PkgConfig::PQXX
+        Threads::Threads
 )
 
 if(MSVC)
@@ -51,4 +55,31 @@ endif()
 if(SUPPLIER_DATABASE_BUILD_TESTS)
     include(CTest)
     enable_testing()
+
+    add_executable(supplier_model_tests
+        tests/supplier_model_test.cpp
+        src/models/supplier.cpp
+    )
+
+    target_include_directories(supplier_model_tests
+        PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+
+    if(MSVC)
+        target_compile_options(supplier_model_tests PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(supplier_model_tests PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+            -Wconversion
+            -Wsign-conversion
+        )
+    endif()
+
+    add_test(
+        NAME supplier_model_tests
+        COMMAND supplier_model_tests
+    )
 endif()
