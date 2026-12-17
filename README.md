@@ -69,7 +69,7 @@ The schema is stored in [database/schema.sql](database/schema.sql) and creates t
 9. deliveries
 10. supplier_ratings
 
-The schema includes primary and foreign keys, uniqueness rules, status checks, non-negative price constraints, rating limits, and indexes for frequently queried fields.
+The schema includes primary and foreign keys, uniqueness rules, status checks, non-negative price constraints, rating limits, and indexes for frequently queried fields. It also inserts three fictional supplier records and one sample rating for local demonstration.
 
 ## Build requirements
 
