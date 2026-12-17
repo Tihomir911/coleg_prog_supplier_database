@@ -68,8 +68,7 @@ CREATE TABLE IF NOT EXISTS purchase_requests (
     request_number VARCHAR(80) NOT NULL UNIQUE,
     created_on DATE NOT NULL DEFAULT CURRENT_DATE,
     requested_by VARCHAR(200) NOT NULL CHECK (BTRIM(requested_by) <> ''),
-    status VARCHAR(20) NOT NULL DEFAULT 'draft'
-        CHECK (status IN ('draft', 'submitted', 'approved', 'rejected', 'closed')),
+    status VARCHAR(20) NOT NULL DEFAULT 'draft',
     comment TEXT
 );
 
@@ -87,8 +86,7 @@ CREATE TABLE IF NOT EXISTS deliveries (
     request_id BIGINT REFERENCES purchase_requests(request_id) ON DELETE SET NULL,
     delivered_on DATE,
     expected_on DATE,
-    status VARCHAR(20) NOT NULL DEFAULT 'planned'
-        CHECK (status IN ('planned', 'in_transit', 'delivered', 'accepted', 'issue', 'cancelled')),
+    status VARCHAR(20) NOT NULL DEFAULT 'planned',
     comment TEXT
 );
 
