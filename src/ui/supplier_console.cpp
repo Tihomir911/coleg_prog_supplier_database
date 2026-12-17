@@ -32,9 +32,7 @@ constexpr std::string_view errorColor{"\033[31m"};
            (terminal == nullptr || std::string_view{terminal} != "dumb");
 }
 
-[[nodiscard]] std::string_view color(
-    const std::string_view value,
-    const std::string_view code) noexcept
+[[nodiscard]] std::string_view ansi(const std::string_view code) noexcept
 {
     return useColors() ? code : std::string_view{};
 }
@@ -81,8 +79,9 @@ constexpr std::string_view errorColor{"\033[31m"};
 {
     std::size_t length = 0;
 
-    for (const unsigned char character : value)
+    for (const char rawCharacter : value)
     {
+        const auto character = static_cast<unsigned char>(rawCharacter);
         if ((character & 0xC0U) != 0x80U)
         {
             ++length;
@@ -229,9 +228,9 @@ void SupplierConsole::run()
                 running = false;
                 break;
             default:
-                output_ << color("", warningColor)
+                output_ << ansi(warningColor)
                         << "Неизвестный пункт меню. Повторите ввод."
-                        << color("", resetColor) << '\n';
+                        << ansi(resetColor) << '\n';
                 break;
             }
         }
@@ -246,9 +245,9 @@ void SupplierConsole::run()
         }
     }
 
-    output_ << color("", accentColor)
+    output_ << ansi(accentColor)
             << "Работа приложения завершена."
-            << color("", resetColor) << '\n';
+            << ansi(resetColor) << '\n';
 }
 
 bool SupplierConsole::readMenuChoice(int& choice)
@@ -264,9 +263,9 @@ bool SupplierConsole::readMenuChoice(int& choice)
     if (!parseInteger(value, choice))
     {
         choice = -1;
-        output_ << color("", warningColor)
+        output_ << ansi(warningColor)
                 << "Введите целое число."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
         return true;
     }
 
@@ -295,9 +294,9 @@ bool SupplierConsole::readPositiveId(
 
     if (!parseInteger(value, id) || id <= 0)
     {
-        output_ << color("", warningColor)
+        output_ << ansi(warningColor)
                 << "Идентификатор должен быть положительным целым числом."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
         return false;
     }
 
@@ -310,9 +309,9 @@ bool SupplierConsole::readScore(int& score)
 
     if (!parseInteger(value, score) || score < 1 || score > 5)
     {
-        output_ << color("", warningColor)
+        output_ << ansi(warningColor)
                 << "Оценка должна быть целым числом от 1 до 5."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
         return false;
     }
 
@@ -322,29 +321,29 @@ bool SupplierConsole::readScore(int& score)
 void SupplierConsole::printMenu() const
 {
     output_
-        << color("", accentColor)
+        << ansi(accentColor)
         << "╭──────────────────────────────────────────────────────────╮\n"
         << "│                 БАЗА ДАННЫХ ПОСТАВЩИКОВ                  │\n"
         << "╰──────────────────────────────────────────────────────────╯\n"
-        << color("", resetColor)
+        << ansi(resetColor)
         << "  Управление поставщиками и закупочной информацией\n\n"
-        << "  " << color("", accentColor) << "1" << color("", resetColor)
+        << "  " << ansi(accentColor) << "1" << ansi(resetColor)
         << "  Просмотр всех поставщиков\n"
-        << "  " << color("", accentColor) << "2" << color("", resetColor)
+        << "  " << ansi(accentColor) << "2" << ansi(resetColor)
         << "  Поиск поставщика\n"
-        << "  " << color("", accentColor) << "3" << color("", resetColor)
+        << "  " << ansi(accentColor) << "3" << ansi(resetColor)
         << "  Добавить поставщика\n"
-        << "  " << color("", accentColor) << "4" << color("", resetColor)
+        << "  " << ansi(accentColor) << "4" << ansi(resetColor)
         << "  Изменить статус поставщика\n"
-        << "  " << color("", accentColor) << "5" << color("", resetColor)
+        << "  " << ansi(accentColor) << "5" << ansi(resetColor)
         << "  Добавить оценку поставщику\n"
-        << "  " << color("", accentColor) << "6" << color("", resetColor)
+        << "  " << ansi(accentColor) << "6" << ansi(resetColor)
         << "  Сводная информация\n"
-        << "  " << color("", mutedColor) << "0" << color("", resetColor)
+        << "  " << ansi(mutedColor) << "0" << ansi(resetColor)
         << "  Выход\n"
-        << color("", mutedColor)
+        << ansi(mutedColor)
         << "  ──────────────────────────────────────────────────────────\n"
-        << color("", resetColor);
+        << ansi(resetColor);
 }
 
 void SupplierConsole::listSuppliers()
@@ -362,9 +361,9 @@ void SupplierConsole::searchSuppliers()
 
 void SupplierConsole::addSupplier()
 {
-    output_ << color("", accentColor)
+    output_ << ansi(accentColor)
             << "Регистрация нового поставщика\n"
-            << color("", resetColor);
+            << ansi(resetColor);
 
     models::SupplierInput supplier;
     supplier.name = readRequiredLine("Наименование (обязательно): ");
@@ -376,9 +375,9 @@ void SupplierConsole::addSupplier()
     const std::int64_t supplierId =
         supplierService_.addSupplier(std::move(supplier));
 
-    output_ << color("", successColor)
+    output_ << ansi(successColor)
             << "Поставщик успешно добавлен. ID: " << supplierId
-            << color("", resetColor) << '\n';
+            << ansi(resetColor) << '\n';
 }
 
 void SupplierConsole::updateSupplierStatus()
@@ -412,23 +411,23 @@ void SupplierConsole::updateSupplierStatus()
     }
     else
     {
-        output_ << color("", warningColor)
+        output_ << ansi(warningColor)
                 << "Неизвестный статус."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
         return;
     }
 
     if (supplierService_.updateSupplierStatus(supplierId, status))
     {
-        output_ << color("", successColor)
+        output_ << ansi(successColor)
                 << "Статус поставщика обновлён."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
     }
     else
     {
-        output_ << color("", warningColor)
+        output_ << ansi(warningColor)
                 << "Поставщик с таким ID не найден."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
     }
 }
 
@@ -446,15 +445,15 @@ void SupplierConsole::addRating()
 
     if (supplierService_.addRating(std::move(rating)))
     {
-        output_ << color("", successColor)
+        output_ << ansi(successColor)
                 << "Оценка успешно сохранена."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
     }
     else
     {
-        output_ << color("", warningColor)
+        output_ << ansi(warningColor)
                 << "Не удалось сохранить оценку."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
     }
 }
 
@@ -463,9 +462,9 @@ void SupplierConsole::showSummary() const
     const models::SupplierSummary summary = supplierService_.getSummary();
 
     output_
-        << color("", accentColor)
+        << ansi(accentColor)
         << "СВОДНАЯ ИНФОРМАЦИЯ ПО ПОСТАВЩИКАМ\n"
-        << color("", resetColor)
+        << ansi(resetColor)
         << "  Всего поставщиков:       " << summary.total << '\n'
         << "  Активных:                " << summary.active << '\n'
         << "  Заблокированных:         " << summary.blocked << '\n'
@@ -477,9 +476,9 @@ void SupplierConsole::printSuppliers(
 {
     if (suppliers.empty())
     {
-        output_ << color("", warningColor)
+        output_ << ansi(warningColor)
                 << "Поставщики не найдены."
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
         return;
     }
 
@@ -490,20 +489,20 @@ void SupplierConsole::printSuppliers(
     constexpr std::size_t phoneWidth = 16;
     constexpr std::size_t statusWidth = 14;
 
-    output_ << color("", accentColor)
+    output_ << ansi(accentColor)
             << padded("ID", idWidth) << " "
             << padded("Наименование", nameWidth) << " "
             << padded("ИНН", innWidth) << " "
             << padded("Email", emailWidth) << " "
             << padded("Телефон", phoneWidth) << " "
             << padded("Статус", statusWidth)
-            << color("", resetColor) << '\n';
+            << ansi(resetColor) << '\n';
 
-    output_ << color("", mutedColor)
+    output_ << ansi(mutedColor)
             << std::string(
                 idWidth + nameWidth + innWidth + emailWidth +
                 phoneWidth + statusWidth + 5, '-')
-            << color("", resetColor) << '\n';
+            << ansi(resetColor) << '\n';
 
     for (const models::Supplier& supplier : suppliers)
     {
@@ -512,22 +511,22 @@ void SupplierConsole::printSuppliers(
                 << padded(optionalValue(supplier.inn), innWidth) << " "
                 << padded(optionalValue(supplier.email), emailWidth) << " "
                 << padded(optionalValue(supplier.phone), phoneWidth) << " "
-                << color("", statusColor(supplier.status))
+                << ansi(statusColor(supplier.status))
                 << statusLabel(supplier.status)
-                << color("", resetColor) << '\n';
+                << ansi(resetColor) << '\n';
     }
 
     output_ << '\n'
-            << color("", mutedColor)
+            << ansi(mutedColor)
             << "Найдено записей: " << suppliers.size()
-            << color("", resetColor) << '\n';
+            << ansi(resetColor) << '\n';
 }
 
 void SupplierConsole::printError(const std::exception& error) const
 {
-    output_ << color("", errorColor)
+    output_ << ansi(errorColor)
             << "Ошибка операции: " << error.what()
-            << color("", resetColor) << '\n';
+            << ansi(resetColor) << '\n';
 }
 
 } // namespace supplier_db::ui
