@@ -99,7 +99,7 @@ Inside PostgreSQL:
 
 ```sql
 CREATE ROLE supplier_app LOGIN;
-\\password supplier_app
+\password supplier_app
 CREATE DATABASE supplier_db OWNER supplier_app;
 \q
 ```
