@@ -3,6 +3,7 @@
 #include <charconv>
 #include <iomanip>
 #include <istream>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <system_error>
