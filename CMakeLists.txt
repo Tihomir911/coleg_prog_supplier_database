@@ -25,6 +25,7 @@ add_executable(supplier_database
     src/services/supplier_service.cpp
     src/ui/supplier_console.cpp
     src/ui/terminal.cpp
+    src/ui/truck_scene.cpp
 )
 
 target_include_directories(supplier_database
