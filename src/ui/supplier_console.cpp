@@ -287,7 +287,7 @@ bool SupplierConsole::readMenuChoice(int& choice)
             }};
             constexpr int areaWidth = 48;
             constexpr int firstColumn = 32;
-            constexpr int firstRow = 5;
+            constexpr int firstRow = 4;
             constexpr int truckWidth = 47;
 
             while (!stop.stop_requested())
@@ -421,9 +421,7 @@ void SupplierConsole::printMenu()
         << "│                 БАЗА ДАННЫХ ПОСТАВЩИКОВ                  │\n"
         << "╰──────────────────────────────────────────────────────────╯\n"
         << ansi(mutedColor)
-        << "                                            " << truck[0] << '\n'
-        << "                                            " << truck[1] << '\n'
-        << "                                            " << truck[2] << '\n'
+        << "\n\n\n\n\n\n"
         << ansi(resetColor)
         << "  Управление поставщиками и закупочной информацией\n\n"
         << "  " << ansi(accentColor) << "1" << ansi(resetColor)
