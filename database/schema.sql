@@ -107,4 +107,36 @@ CREATE INDEX IF NOT EXISTS idx_products_category_id ON products (category_id);
 CREATE INDEX IF NOT EXISTS idx_deliveries_contract_id ON deliveries (contract_id);
 CREATE INDEX IF NOT EXISTS idx_deliveries_request_id ON deliveries (request_id);
 
+-- Fictional demonstration records for local development.
+INSERT INTO suppliers (name, email, phone, address, status)
+SELECT 'Учебный поставщик Альфа', 'alpha@example.com', '+7-900-000-00-01',
+       'Тестовый адрес 1', 'active'
+WHERE NOT EXISTS (
+    SELECT 1 FROM suppliers WHERE email = 'alpha@example.com'
+);
+
+INSERT INTO suppliers (name, email, phone, address, status)
+SELECT 'Учебный поставщик Бета', 'beta@example.com', '+7-900-000-00-02',
+       'Тестовый адрес 2', 'blocked'
+WHERE NOT EXISTS (
+    SELECT 1 FROM suppliers WHERE email = 'beta@example.com'
+);
+
+INSERT INTO suppliers (name, email, phone, address, status)
+SELECT 'Учебный поставщик Гамма', 'gamma@example.com', '+7-900-000-00-03',
+       'Тестовый адрес 3', 'archived'
+WHERE NOT EXISTS (
+    SELECT 1 FROM suppliers WHERE email = 'gamma@example.com'
+);
+
+INSERT INTO supplier_ratings (supplier_id, score, comment)
+SELECT supplier_id, 5, 'Демонстрационная оценка'
+FROM suppliers
+WHERE email = 'alpha@example.com'
+  AND NOT EXISTS (
+      SELECT 1 FROM supplier_ratings
+      WHERE supplier_id = suppliers.supplier_id
+        AND comment = 'Демонстрационная оценка'
+  );
+
 COMMIT;
