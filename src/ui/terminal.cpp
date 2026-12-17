@@ -1,6 +1,8 @@
 #include "supplier_db/ui/terminal.hpp"
 
 #include <cstdlib>
+#include <cstdio>
+#include <string_view>
 #include <ostream>
 
 #ifdef _WIN32
