@@ -2,9 +2,12 @@
 
 #include "supplier_db/services/supplier_service.hpp"
 
+#include <cstdint>
+#include <exception>
 #include <iosfwd>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace supplier_db::ui
 {
