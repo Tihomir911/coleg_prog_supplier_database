@@ -4,8 +4,6 @@
 
 #include <pqxx/pqxx>
 
-#include <string>
-
 namespace supplier_db::database
 {
 
@@ -19,9 +17,6 @@ public:
     [[nodiscard]] bool isOpen() const noexcept;
 
 private:
-    [[nodiscard]] static std::string buildConnectionString(
-        const config::DatabaseConfig& config);
-
     pqxx::connection connection_;
 };
 
