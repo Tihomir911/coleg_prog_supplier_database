@@ -332,7 +332,7 @@ void SupplierConsole::printSuppliers(
     {
         output_ << std::left
                 << std::setw(7) << supplier.id
-                << std::setw(30) << supplier.name.substr(0, 28)
+                << std::setw(30) << supplier.name
                 << std::setw(16) << optionalValue(supplier.inn).substr(0, 14)
                 << std::setw(28) << optionalValue(supplier.email).substr(0, 26)
                 << std::setw(18) << optionalValue(supplier.phone).substr(0, 16)
