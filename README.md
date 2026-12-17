@@ -100,7 +100,7 @@ Inside PostgreSQL:
 ```sql
 CREATE ROLE supplier_app LOGIN;
 CREATE DATABASE supplier_db OWNER supplier_app;
-\\q
+\q
 ```
 
 For password authentication, store the password in PostgreSQL's password file instead of putting it into the repository or shell command history. Create ~/.pgpass with this line:
