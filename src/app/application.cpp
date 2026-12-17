@@ -29,9 +29,8 @@ int Application::run() const
         if (!databaseConfig.hasRequiredFields())
         {
             std::cerr
-                << "Database configuration is incomplete.\n"
-                << "Set SUPPLIER_DB_NAME and SUPPLIER_DB_USER.\n"
-                << "SUPPLIER_DB_HOST and SUPPLIER_DB_PORT are optional.\n";
+                << "Database connection string is empty.\n"
+                << "Set SUPPLIER_DB_CONN to a valid PostgreSQL connection string.\n";
             return 2;
         }
 
