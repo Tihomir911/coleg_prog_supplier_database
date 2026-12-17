@@ -1,6 +1,7 @@
 #pragma once
 
 #include "supplier_db/services/supplier_service.hpp"
+#include "supplier_db/ui/terminal.hpp"
 
 #include <cstdint>
 #include <exception>
@@ -41,6 +42,8 @@ private:
     void printError(const std::exception& error) const;
 
     services::SupplierService& supplierService_;
+    Terminal terminal_;
+    std::size_t truckFrame_{0};
     std::istream& input_;
     std::ostream& output_;
 };
