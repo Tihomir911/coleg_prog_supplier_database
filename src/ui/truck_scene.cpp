@@ -5,6 +5,8 @@
 #include <chrono>
 #include <cstdlib>
 #include <istream>
+#include <mutex>
+#include <stop_token>
 #include <ostream>
 #include <string>
 #include <string_view>
@@ -53,8 +55,9 @@ void clearScene(std::ostream& output)
     }
 }
 
-void drawFrame(std::ostream& output, const int x, const int y)
+void drawFrame(std::ostream& output, std::mutex& outputMutex, const int x, const int y)
 {
+    const std::lock_guard<std::mutex> lock{outputMutex};
     output << "\033[s";
     clearScene(output);
 
@@ -100,7 +103,10 @@ void clearSceneAndPrompt(std::ostream& output)
     output.flush();
 }
 
-void animate(const std::stop_token stop, std::ostream& output)
+void animate(
+    const std::stop_token stop,
+    std::ostream& output,
+    std::mutex& outputMutex)
 {
     const int width = truckWidth();
 
@@ -113,7 +119,7 @@ void animate(const std::stop_token stop, std::ostream& output)
             {
                 return;
             }
-            drawFrame(output, x, 1);
+            drawFrame(output, outputMutex, x, 1);
             std::this_thread::sleep_for(std::chrono::milliseconds{65});
         }
 
@@ -124,7 +130,7 @@ void animate(const std::stop_token stop, std::ostream& output)
             {
                 return;
             }
-            drawFrame(output, -width + 2, y);
+            drawFrame(output, outputMutex, -width + 2, y);
             std::this_thread::sleep_for(std::chrono::milliseconds{65});
         }
 
@@ -166,9 +172,10 @@ void TruckScene::run(
            << "Введите 0 и нажмите Enter, чтобы вернуться в меню: ";
     output.flush();
 
-    std::jthread animation{[&output](const std::stop_token stop)
+    std::mutex outputMutex;
+    std::jthread animation{[&output, &outputMutex](const std::stop_token stop)
     {
-        animate(stop, output);
+        animate(stop, output, outputMutex);
     }};
 
     std::string value;
@@ -179,9 +186,12 @@ void TruckScene::run(
             break;
         }
 
-        output << "\033[" << inputRow << ";1H"
-               << "Для выхода в меню введите 0: ";
-        output.flush();
+        {
+            const std::lock_guard<std::mutex> lock{outputMutex};
+            output << "\033[" << inputRow << ";1H"
+                   << "Для выхода в меню введите 0: ";
+            output.flush();
+        }
     }
 
     animation.request_stop();
