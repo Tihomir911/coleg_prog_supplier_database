@@ -9,6 +9,7 @@ project(supplier_database
 option(SUPPLIER_DATABASE_BUILD_TESTS "Build automated tests" ON)
 
 find_package(PkgConfig REQUIRED)
+find_package(Threads REQUIRED)
 pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -36,6 +37,7 @@ target_include_directories(supplier_database
 target_link_libraries(supplier_database
     PRIVATE
         PkgConfig::PQXX
+        Threads::Threads
 )
 
 if(MSVC)
