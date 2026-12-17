@@ -17,6 +17,7 @@ public:
     void begin();
     void clearScreen();
     void end() noexcept;
+    [[nodiscard]] bool isInteractive() const noexcept;
 
 private:
     std::ostream& output_;
