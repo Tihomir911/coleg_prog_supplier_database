@@ -2,7 +2,6 @@
 
 #include <charconv>
 #include <cstdlib>
-#include <iomanip>
 #include <istream>
 #include <optional>
 #include <ostream>
@@ -29,7 +28,8 @@ constexpr std::string_view errorColor{"\033[31m"};
     const char* const terminal = std::getenv("TERM");
 
     return noColor == nullptr &&
-           (terminal == nullptr || std::string_view{terminal} != "dumb");
+           terminal != nullptr &&
+           std::string_view{terminal} != "dumb";
 }
 
 [[nodiscard]] std::string_view ansi(const std::string_view code) noexcept
