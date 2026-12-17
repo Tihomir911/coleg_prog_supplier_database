@@ -15,6 +15,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(supplier_database
     src/main.cpp
     src/app/application.cpp
+    src/config/database_config.cpp
 )
 
 target_include_directories(supplier_database
