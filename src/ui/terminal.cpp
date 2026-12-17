@@ -57,6 +57,11 @@ void Terminal::clearScreen()
     output_ << "\033[2J\033[H";
 }
 
+bool Terminal::isInteractive() const noexcept
+{
+    return interactive_;
+}
+
 void Terminal::end() noexcept
 {
     if (!active_)
