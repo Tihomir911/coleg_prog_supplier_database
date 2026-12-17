@@ -184,6 +184,7 @@ SupplierConsole::SupplierConsole(
     std::istream& input,
     std::ostream& output) noexcept
     : supplierService_{supplierService},
+      terminal_{output},
       input_{input},
       output_{output}
 {
@@ -241,9 +242,15 @@ void SupplierConsole::run()
             printError(error);
         }
 
-        if (running)
+        if (running && terminal_.isInteractive())
         {
-            output_ << '\n';
+            output_ << "\nНажмите Enter, чтобы продолжить...";
+            output_.flush();
+            std::string pause;
+            if (!std::getline(input_, pause))
+            {
+                running = false;
+            }
         }
     }
 
@@ -339,9 +346,9 @@ void SupplierConsole::printMenu()
         << "│                 БАЗА ДАННЫХ ПОСТАВЩИКОВ                  │\n"
         << "╰──────────────────────────────────────────────────────────╯\n"
         << ansi(mutedColor)
-        << "                    " << truck[0] << '\n'
-        << "                    " << truck[1] << '\n'
-        << "                    " << truck[2] << '\n'
+        << "                                            " << truck[0] << '\n'
+        << "                                            " << truck[1] << '\n'
+        << "                                            " << truck[2] << '\n'
         << ansi(resetColor)
         << "  Управление поставщиками и закупочной информацией\n\n"
         << "  " << ansi(accentColor) << "1" << ansi(resetColor)
