@@ -2,10 +2,10 @@
 
 <div align="center">
 
-  **A C++20 and PostgreSQL application for managing suppliers and procurement activities.**
+  **A C++20 console application for supplier accounting and procurement data management.**
 
   ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square&logo=cplusplus&logoColor=white)
-  ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+  ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?style=flat-square&logo=postgresql&logoColor=white)
   ![CMake](https://img.shields.io/badge/CMake-build-064F8C?style=flat-square&logo=cmake&logoColor=white)
   ![Status](https://img.shields.io/badge/status-in%20development-orange?style=flat-square)
 
@@ -13,110 +13,161 @@
 
 ---
 
-## About
+## Project scope
 
-**Supplier Database** is a software project focused on organizing supplier information and supporting the procurement workflow.
+The project implements the educational prototype described in the practice report “Supplier Database for Procurement Activities”.
 
-The application is being developed in **C++20** with **PostgreSQL** as its database management system. The project is structured around a separation of responsibilities: data models, database access, business logic, and the user interface.
+The current application scope is intentionally limited to the operations specified for the first console prototype:
 
-The initial scope follows the approved parts of the practical-training project. Additional features and database entities will be incorporated after the requirements have been reviewed and confirmed.
+- Connect to PostgreSQL.
+- Display all suppliers.
+- Search suppliers by name, tax ID (INN), or email.
+- Register a supplier.
+- Change a supplier status (active, blocked, archived).
+- Add a supplier rating from 1 to 5 with an optional comment.
+- Display supplier totals grouped by status.
 
-> **Project status:** Development has not yet reached a feature-complete release. The functionality described below represents the planned scope, not a claim that every feature is already implemented.
+The SQL data model contains ten related tables for suppliers, contacts, product categories, products, supplier offers, contracts, purchase requests, request items, deliveries, and supplier ratings. In accordance with the report, the first console version exposes supplier and summary operations; the other entities are represented in the database model but do not yet have separate menu workflows.
 
-## Planned functionality
-
-- Supplier registration, search, and profile management
-- Contact-person records
-- Product catalogue and supplier product offers
-- Supplier ratings
-- Procurement requests and request items
-- Contracts and purchase orders
-- Delivery tracking and goods receipt
-- Role-based access for procurement specialists, suppliers, and administrators
-- Validation of user input and database relationships
-- Audit log for important user actions
-
-The exact feature set and data model may evolve as the project requirements are reviewed.
+Role-based authentication and separate interfaces for procurement specialists, suppliers, and administrators belong to the target model and are not implemented in this prototype.
 
 ## Technology stack
 
 | Technology | Purpose |
 | --- | --- |
-| C++20 | Application logic |
-| PostgreSQL | Relational database |
+| C++20 | Application and business logic |
+| PostgreSQL 14+ | Relational database |
 | libpqxx | C++ interface to PostgreSQL |
-| CMake | Build configuration |
-| CTest | Automated testing |
+| CMake 3.20+ | Build configuration |
+| pkg-config | Discover libpqxx compiler and linker flags |
 
 ## Architecture
 
-The codebase is intended to keep the main application responsibilities separate:
+The application separates responsibilities into layers:
 
-- **Models** — representations of domain entities.
-- **Repositories** — database queries and persistence.
-- **Services** — business rules and validation.
-- **Database** — connection management and transactions.
-- **UI** — user interaction and presentation.
+- **Models** — supplier data structures and status values.
+- **Database** — PostgreSQL connection management.
+- **Repositories** — SQL queries and persistence.
+- **Services** — input validation and business rules.
+- **UI** — console menu and user interaction.
+- **Application** — creates and connects the layers.
 
-This structure should make the application easier to test, maintain, and extend.
+Database writes use transactions. User values are passed as query parameters rather than concatenated into SQL statements.
 
-## Planned repository structure
+## Database model
+
+The schema is stored in [database/schema.sql](database/schema.sql) and creates the following tables:
+
+1. suppliers
+2. contact_persons
+3. product_categories
+4. products
+5. supplier_products
+6. contracts
+7. purchase_requests
+8. purchase_items
+9. deliveries
+10. supplier_ratings
+
+The schema includes primary and foreign keys, uniqueness rules, status checks, non-negative price constraints, rating limits, and indexes for frequently queried fields.
+
+## Build requirements
+
+On Pop!_OS / Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install build-essential cmake pkg-config libpqxx-dev libpq-dev postgresql
+```
+
+Configure and build:
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+```
+
+## Database setup
+
+Create a database role and database:
+
+```bash
+sudo -u postgres psql
+```
+
+Inside PostgreSQL:
+
+```sql
+CREATE ROLE supplier_app LOGIN;
+CREATE DATABASE supplier_db OWNER supplier_app;
+\\q
+```
+
+For password authentication, store the password in PostgreSQL's password file instead of putting it into the repository or shell command history. Create ~/.pgpass with this line:
 
 ```text
-supplier-database/
+127.0.0.1:5432:supplier_db:supplier_app:YOUR_PASSWORD
+```
+
+Then restrict access:
+
+```bash
+chmod 600 ~/.pgpass
+```
+
+Create the tables:
+
+```bash
+psql "host=127.0.0.1 port=5432 dbname=supplier_db user=supplier_app" -f database/schema.sql
+```
+
+## Run
+
+The application reads the PostgreSQL connection string from SUPPLIER_DB_CONN. If it is not set, it uses the local development connection:
+
+```text
+host=127.0.0.1 port=5432 dbname=supplier_db user=supplier_app
+```
+
+Set the variable and launch the application:
+
+```bash
+export SUPPLIER_DB_CONN="host=127.0.0.1 port=5432 dbname=supplier_db user=supplier_app"
+./build/debug/supplier_database
+```
+
+libpq reads the password from ~/.pgpass when password authentication is configured.
+
+## Repository layout
+
+```text
+.
 ├── CMakeLists.txt
 ├── CMakePresets.json
 ├── README.md
-├── .gitignore
-├── docs/
-│   ├── architecture.md
-│   └── database-schema.md
 ├── database/
-│   ├── migrations/
-│   ├── seeds/
 │   └── schema.sql
-├── include/
-│   └── supplier_db/
-│       ├── database/
-│       ├── models/
-│       ├── repositories/
-│       ├── services/
-│       └── ui/
-├── src/
-│   ├── main.cpp
+├── include/supplier_db/
+│   ├── app/
+│   ├── config/
 │   ├── database/
+│   ├── models/
 │   ├── repositories/
 │   ├── services/
 │   └── ui/
-└── tests/
+└── src/
+    ├── app/
+    ├── config/
+    ├── database/
+    ├── models/
+    ├── repositories/
+    ├── services/
+    └── ui/
 ```
 
-The directory tree describes the intended layout and will be introduced incrementally as development progresses.
+## Project status
 
-## Development
-
-The project is currently being set up. Build and database instructions will be added after the initial CMake configuration, application entry point, and PostgreSQL schema are in place.
-
-Planned development workflow:
-
-1. Establish the project structure and build configuration.
-2. Design and create the PostgreSQL schema.
-3. Implement database connectivity using libpqxx.
-4. Add domain models, repositories, and services.
-5. Implement the user interface and application workflows.
-6. Add automated tests and document the setup process.
-
-## Requirements
-
-The planned development environment includes:
-
-- A C++20-compatible compiler
-- CMake
-- PostgreSQL
-- libpqxx
-- Git
-
-Exact versions and installation commands will be documented once the initial build is verified.
+The initial backend and supplier console workflows are being implemented. Automated tests and end-to-end verification are intentionally deferred until the backend implementation is complete.
 
 ## Author
 
@@ -124,4 +175,4 @@ Exact versions and installation commands will be documented once the initial bui
 
 ## License
 
-No license has been selected yet. Until a license is added, all rights are reserved by the author.
+No license has been selected yet. All rights are reserved by the author.
