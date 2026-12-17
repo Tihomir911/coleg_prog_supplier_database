@@ -8,6 +8,9 @@ project(supplier_database
 
 option(SUPPLIER_DATABASE_BUILD_TESTS "Build automated tests" ON)
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(PQXX REQUIRED IMPORTED_TARGET libpqxx)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -16,11 +19,21 @@ add_executable(supplier_database
     src/main.cpp
     src/app/application.cpp
     src/config/database_config.cpp
+    src/database/database.cpp
+    src/models/supplier.cpp
+    src/repositories/supplier_repository.cpp
+    src/services/supplier_service.cpp
+    src/ui/supplier_console.cpp
 )
 
 target_include_directories(supplier_database
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(supplier_database
+    PRIVATE
+        PkgConfig::PQXX
 )
 
 if(MSVC)
