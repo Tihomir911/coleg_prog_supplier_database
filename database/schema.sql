@@ -89,8 +89,7 @@ CREATE TABLE IF NOT EXISTS deliveries (
     expected_on DATE,
     status VARCHAR(20) NOT NULL DEFAULT 'planned'
         CHECK (status IN ('planned', 'in_transit', 'delivered', 'accepted', 'issue', 'cancelled')),
-    comment TEXT,
-    CHECK (delivered_on IS NULL OR expected_on IS NULL OR delivered_on >= expected_on OR status <> 'accepted')
+    comment TEXT
 );
 
 CREATE TABLE IF NOT EXISTS supplier_ratings (
