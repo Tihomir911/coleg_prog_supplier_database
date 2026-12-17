@@ -282,8 +282,8 @@ bool SupplierConsole::readMenuChoice(int& choice)
                 "                                               O O"
             }};
             constexpr std::array<std::string_view, 6> truckColors{{
-                "\\033[1;36m", "\\033[1;36m", "\\033[1;36m",
-                "\\033[1;35m", "\\033[1;35m", "\\033[1;33m"
+                "\033[1;36m", "\033[1;36m", "\033[1;36m",
+                "\033[1;35m", "\033[1;35m", "\033[1;33m"
             }};
             constexpr int areaWidth = 48;
             constexpr int firstColumn = 32;
@@ -299,10 +299,10 @@ bool SupplierConsole::readMenuChoice(int& choice)
                         break;
                     }
 
-                    output_ << "\\033[s";
+                    output_ << "\033[s";
                     for (std::size_t row = 0; row < truck.size(); ++row)
                     {
-                        output_ << "\\033[" << (firstRow + row) << ";"
+                        output_ << "\033[" << (firstRow + row) << ";"
                                 << firstColumn << "H"
                                 << std::string(areaWidth, ' ');
 
@@ -318,10 +318,10 @@ bool SupplierConsole::readMenuChoice(int& choice)
                                 static_cast<std::size_t>(visibleEnd - visibleStart);
                             output_ << truckColors[row]
                                     << truck[row].substr(sourceStart, visibleLength)
-                                    << "\\033[0m";
+                                    << "\033[0m";
                         }
                     }
-                    output_ << "\\033[u";
+                    output_ << "\033[u";
                     output_.flush();
                     std::this_thread::sleep_for(std::chrono::milliseconds{75});
                 }
@@ -329,14 +329,14 @@ bool SupplierConsole::readMenuChoice(int& choice)
                 std::this_thread::sleep_for(std::chrono::milliseconds{350});
             }
 
-            output_ << "\\033[s";
+            output_ << "\033[s";
             for (std::size_t row = 0; row < truck.size(); ++row)
             {
-                output_ << "\\033[" << (firstRow + row) << ";"
+                output_ << "\033[" << (firstRow + row) << ";"
                         << firstColumn << "H"
                         << std::string(areaWidth, ' ');
             }
-            output_ << "\\033[u";
+            output_ << "\033[u";
             output_.flush();
         });
     }
