@@ -1,9 +1,7 @@
 #include "supplier_db/ui/supplier_console.hpp"
 
 #include <charconv>
-#include <chrono>
 #include <cstdlib>
-#include <array>
 #include <algorithm>
 #include <istream>
 #include <optional>
@@ -11,7 +9,6 @@
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <thread>
 #include <utility>
 
 namespace supplier_db::ui
@@ -230,6 +227,9 @@ void SupplierConsole::run()
             case 6:
                 showSummary();
                 break;
+            case 7:
+                truckScene_.run(input_, output_, terminal_.isInteractive());
+                break;
             case 0:
                 running = false;
                 break;
@@ -245,7 +245,7 @@ void SupplierConsole::run()
             printError(error);
         }
 
-        if (running && terminal_.isInteractive())
+        if (running && choice != 7 && terminal_.isInteractive())
         {
             output_ << "\nНажмите Enter, чтобы продолжить...";
             output_.flush();
@@ -268,89 +268,10 @@ bool SupplierConsole::readMenuChoice(int& choice)
     output_ << "Выберите действие: ";
     output_.flush();
 
-    std::jthread truckAnimation;
-    if (terminal_.isInteractive())
-    {
-        truckAnimation = std::jthread([this](const std::stop_token stop)
-        {
-            constexpr std::array<std::string_view, 6> truck{{
-                "  __________________________________________",
-                " | [====] [====] [====] [====]              |",
-                " |_________________________________________|___",
-                "                                             |  _ \\",
-                "                                             |_____|",
-                "                                               O O"
-            }};
-            constexpr std::array<std::string_view, 6> truckColors{{
-                "\033[1;36m", "\033[1;36m", "\033[1;36m",
-                "\033[1;35m", "\033[1;35m", "\033[1;33m"
-            }};
-            constexpr int areaWidth = 48;
-            constexpr int firstColumn = 32;
-            constexpr int firstRow = 4;
-            constexpr int truckWidth = 47;
-
-            while (!stop.stop_requested())
-            {
-                for (int position = areaWidth; position >= -truckWidth; --position)
-                {
-                    if (stop.stop_requested())
-                    {
-                        break;
-                    }
-
-                    output_ << "\033[s";
-                    for (std::size_t row = 0; row < truck.size(); ++row)
-                    {
-                        output_ << "\033[" << (firstRow + row) << ";"
-                                << firstColumn << "H"
-                                << std::string(areaWidth, ' ');
-
-                        const int visibleStart = std::max(position, 0);
-                        const int visibleEnd = std::min(
-                            position + static_cast<int>(truck[row].size()),
-                            areaWidth);
-                        if (visibleStart < visibleEnd)
-                        {
-                            const std::size_t sourceStart =
-                                static_cast<std::size_t>(visibleStart - position);
-                            const std::size_t visibleLength =
-                                static_cast<std::size_t>(visibleEnd - visibleStart);
-                            output_ << truckColors[row]
-                                    << truck[row].substr(sourceStart, visibleLength)
-                                    << "\033[0m";
-                        }
-                    }
-                    output_ << "\033[u";
-                    output_.flush();
-                    std::this_thread::sleep_for(std::chrono::milliseconds{75});
-                }
-
-                std::this_thread::sleep_for(std::chrono::milliseconds{350});
-            }
-
-            output_ << "\033[s";
-            for (std::size_t row = 0; row < truck.size(); ++row)
-            {
-                output_ << "\033[" << (firstRow + row) << ";"
-                        << firstColumn << "H"
-                        << std::string(areaWidth, ' ');
-            }
-            output_ << "\033[u";
-            output_.flush();
-        });
-    }
-
     std::string value;
     if (!std::getline(input_, value))
     {
         return false;
-    }
-
-    truckAnimation.request_stop();
-    if (truckAnimation.joinable())
-    {
-        truckAnimation.join();
     }
 
     if (!parseInteger(value, choice))
@@ -421,7 +342,7 @@ void SupplierConsole::printMenu()
         << "│                 БАЗА ДАННЫХ ПОСТАВЩИКОВ                  │\n"
         << "╰──────────────────────────────────────────────────────────╯\n"
         << ansi(mutedColor)
-        << "\n\n\n\n\n\n"
+        << "\n\n"
         << ansi(resetColor)
         << "  Управление поставщиками и закупочной информацией\n\n"
         << "  " << ansi(accentColor) << "1" << ansi(resetColor)
@@ -436,6 +357,8 @@ void SupplierConsole::printMenu()
         << "  Добавить оценку поставщику\n"
         << "  " << ansi(accentColor) << "6" << ansi(resetColor)
         << "  Сводная информация\n"
+        << "  " << ansi(accentColor) << "7" << ansi(resetColor)
+        << "  Показать Nya Express\n"
         << "  " << ansi(mutedColor) << "0" << ansi(resetColor)
         << "  Выход\n"
         << ansi(mutedColor)
