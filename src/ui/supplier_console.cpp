@@ -134,6 +134,7 @@ bool SupplierConsole::readMenuChoice(int& choice)
 
     if (!parseInteger(value, choice))
     {
+        choice = -1;
         output_ << "Введите целое число.\n";
         return true;
     }
