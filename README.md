@@ -139,6 +139,8 @@ export SUPPLIER_DB_CONN="host=127.0.0.1 port=5432 dbname=supplier_db user=suppli
 
 libpq reads the password from ~/.pgpass when password authentication is configured.
 
+In the interactive menu, choose **7 — Показать Nya Express** to open the optional terminal animation. Enter **0** and press Enter to return to the supplier menu; the regular supplier operations remain unchanged.
+
 ## Repository layout
 
 ```text
@@ -182,7 +184,7 @@ Database-backed checks from the test plan must be performed against a dedicated 
 
 ## Project status
 
-The PostgreSQL backend and supplier console workflows are implemented. The console uses a dark-terminal-friendly presentation with green accents and retains the numbered operations described by the practice report. Automated model tests are included; the complete manual verification matrix is still to be completed.
+The PostgreSQL backend and supplier console workflows are implemented. The console uses a dark-terminal-friendly presentation with green accents and retains the numbered supplier operations described by the practice report. An optional Nya Express animation is available separately through menu option 7. Automated model tests are included; the complete manual verification matrix is still to be completed.
 
 ## Author
 
