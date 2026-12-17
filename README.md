@@ -99,6 +99,7 @@ Inside PostgreSQL:
 
 ```sql
 CREATE ROLE supplier_app LOGIN;
+\\password supplier_app
 CREATE DATABASE supplier_db OWNER supplier_app;
 \q
 ```
@@ -167,7 +168,7 @@ libpq reads the password from ~/.pgpass when password authentication is configur
 
 ## Project status
 
-The initial backend and supplier console workflows are being implemented. Automated tests and end-to-end verification are intentionally deferred until the backend implementation is complete.
+The backend layers and supplier console workflows have been implemented. Build and database integration verification are pending. Automated tests are intentionally deferred until the initial manual verification is complete.
 
 ## Author
 
