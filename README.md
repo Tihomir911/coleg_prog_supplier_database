@@ -166,9 +166,23 @@ libpq reads the password from ~/.pgpass when password authentication is configur
     └── ui/
 ```
 
+## Testing
+
+A small automated test target validates supplier status serialization and parsing. The manual functional test matrix is maintained in [tests/TEST_PLAN.md](tests/TEST_PLAN.md).
+
+Run the automated checks with:
+
+```bash
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug
+```
+
+Database-backed checks from the test plan must be performed against a dedicated local test database.
+
 ## Project status
 
-The backend layers and supplier console workflows have been implemented. Build and database integration verification are pending. Automated tests are intentionally deferred until the initial manual verification is complete.
+The PostgreSQL backend and supplier console workflows are implemented. The console uses a dark-terminal-friendly presentation with green accents and retains the numbered operations described by the practice report. Automated model tests are included; the complete manual verification matrix is still to be completed.
 
 ## Author
 
