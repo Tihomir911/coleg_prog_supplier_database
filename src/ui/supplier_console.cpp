@@ -321,13 +321,27 @@ bool SupplierConsole::readScore(int& score)
     return true;
 }
 
-void SupplierConsole::printMenu() const
+void SupplierConsole::printMenu()
 {
+    terminal_.clearScreen();
+
+    constexpr std::array<std::array<std::string_view, 3>, 3> truckFrames{{
+        { "      ____", "  ___|____|___", "  (o)      (o)" },
+        { "       ____", "  ____|____|__", "   (O)     (O)" },
+        { "    ____", " ___|____|____", " (o)       (o)" }
+    }};
+    const auto& truck = truckFrames[truckFrame_ % truckFrames.size()];
+    ++truckFrame_;
+
     output_
         << ansi(accentColor)
         << "╭──────────────────────────────────────────────────────────╮\n"
         << "│                 БАЗА ДАННЫХ ПОСТАВЩИКОВ                  │\n"
         << "╰──────────────────────────────────────────────────────────╯\n"
+        << ansi(mutedColor)
+        << "                    " << truck[0] << '\n'
+        << "                    " << truck[1] << '\n'
+        << "                    " << truck[2] << '\n'
         << ansi(resetColor)
         << "  Управление поставщиками и закупочной информацией\n\n"
         << "  " << ansi(accentColor) << "1" << ansi(resetColor)
