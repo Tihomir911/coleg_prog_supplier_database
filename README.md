@@ -49,10 +49,10 @@ The application separates responsibilities into layers:
 - **Database** — PostgreSQL connection management.
 - **Repositories** — SQL queries and persistence.
 - **Services** — input validation and business rules.
-- **UI** — console menu and user interaction.
+- **UI** — console menu, muted format hints, and repeated input validation.
 - **Application** — creates and connects the layers.
 
-Database writes use transactions. User values are passed as query parameters rather than concatenated into SQL statements.
+Database writes use transactions. User values are passed as query parameters rather than concatenated into SQL statements. The console validates INN checksums and email syntax, normalizes Russian phone numbers to `+7 XXX XXX-XX-XX`, and repeats invalid required input prompts. Muted format hints are displayed before formatted fields.
 
 ## Database model
 

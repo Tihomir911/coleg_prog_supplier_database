@@ -300,7 +300,7 @@ std::string SupplierConsole::readRequiredLine(const std::string_view prompt)
             return {};
         }
 
-        const auto first = value.find_first_not_of(" \\t\\r\\n");
+        const auto first = value.find_first_not_of(" \t\r\n");
         if (first != std::string::npos)
         {
             return value;
@@ -317,7 +317,10 @@ std::string SupplierConsole::readOptionalLine(const std::string_view prompt)
     output_ << prompt;
     output_.flush();
     std::string value;
-    std::getline(input_, value);
+    if (!std::getline(input_, value))
+    {
+        return {};
+    }
     return value;
 }
 
@@ -328,7 +331,7 @@ std::string SupplierConsole::readOptionalValidatedLine(
 {
     while (true)
     {
-        output_ << ansi(mutedColor) << formatHint << ansi(resetColor) << '\\n';
+        output_ << ansi(mutedColor) << formatHint << ansi(resetColor) << '\n';
         const std::string value = readOptionalLine(prompt);
         if (value.empty() || validator(value))
         {
@@ -345,32 +348,42 @@ bool SupplierConsole::readPositiveId(
     const std::string_view prompt,
     std::int64_t& id)
 {
-    const std::string value = readRequiredLine(prompt);
-
-    if (!parseInteger(value, id) || id <= 0)
+    while (true)
     {
-        output_ << ansi(warningColor)
-                << "Идентификатор должен быть положительным целым числом."
-                << ansi(resetColor) << '\n';
-        return false;
-    }
+        const std::string value = readRequiredLine(prompt);
+        if (!input_)
+        {
+            return false;
+        }
+        if (parseInteger(value, id) && id > 0)
+        {
+            return true;
+        }
 
-    return true;
+        output_ << ansi(warningColor)
+                << "Идентификатор должен быть положительным целым числом. Повторите ввод."
+                << ansi(resetColor) << '\n';
+    }
 }
 
 bool SupplierConsole::readScore(int& score)
 {
-    const std::string value = readRequiredLine("Оценка (1-5): ");
-
-    if (!parseInteger(value, score) || score < 1 || score > 5)
+    while (true)
     {
-        output_ << ansi(warningColor)
-                << "Оценка должна быть целым числом от 1 до 5."
-                << ansi(resetColor) << '\n';
-        return false;
-    }
+        const std::string value = readRequiredLine("Оценка (1-5): ");
+        if (!input_)
+        {
+            return false;
+        }
+        if (parseInteger(value, score) && score >= 1 && score <= 5)
+        {
+            return true;
+        }
 
-    return true;
+        output_ << ansi(warningColor)
+                << "Оценка должна быть целым числом от 1 до 5. Повторите ввод."
+                << ansi(resetColor) << '\n';
+    }
 }
 
 void SupplierConsole::printMenu()
@@ -443,7 +456,7 @@ void SupplierConsole::addSupplier()
     {
         output_ << ansi(mutedColor)
                 << "Формат: +_ ___ ___-__-__ (пример: +7 999 123-45-67)."
-                << ansi(resetColor) << '\\n';
+                << ansi(resetColor) << '\n';
         const std::string phone = readOptionalLine("Телефон: ");
         if (phone.empty())
         {
@@ -460,7 +473,7 @@ void SupplierConsole::addSupplier()
 
         output_ << ansi(warningColor)
                 << "Номер должен содержать 10 цифр или 11 цифр с кодом 7/8. Повторите ввод."
-                << ansi(resetColor) << '\\n';
+                << ansi(resetColor) << '\n';
     }
 
     supplier.address = makeOptional(readOptionalLine("Адрес: "));
