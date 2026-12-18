@@ -25,6 +25,7 @@ add_executable(supplier_database
     src/repositories/supplier_repository.cpp
     src/services/supplier_service.cpp
     src/ui/supplier_console.cpp
+    src/ui/input_validation.cpp
     src/ui/terminal.cpp
     src/ui/truck_scene.cpp
 )
@@ -81,5 +82,24 @@ if(SUPPLIER_DATABASE_BUILD_TESTS)
     add_test(
         NAME supplier_model_tests
         COMMAND supplier_model_tests
+    )
+
+    add_executable(input_validation_tests
+        tests/input_validation_test.cpp
+        src/ui/input_validation.cpp
+    )
+    target_include_directories(input_validation_tests
+        PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include
+    )
+    if(MSVC)
+        target_compile_options(input_validation_tests PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(input_validation_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
+        )
+    endif()
+    add_test(
+        NAME input_validation_tests
+        COMMAND input_validation_tests
     )
 endif()
