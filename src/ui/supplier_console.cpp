@@ -327,7 +327,7 @@ std::string SupplierConsole::readOptionalLine(const std::string_view prompt)
 std::string SupplierConsole::readOptionalValidatedLine(
     const std::string_view prompt,
     const std::string_view formatHint,
-    const bool (*validator)(std::string_view))
+    bool (*validator)(std::string_view))
 {
     while (true)
     {
