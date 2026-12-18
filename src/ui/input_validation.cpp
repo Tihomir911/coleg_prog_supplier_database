@@ -28,15 +28,15 @@ namespace
     return digits;
 }
 
+template <std::size_t Size>
 [[nodiscard]] int checksum(
     const std::string_view digits,
-    const std::array<int, 11>& weights,
-    const std::size_t offset) noexcept
+    const std::array<int, Size>& weights) noexcept
 {
     int sum = 0;
-    for (std::size_t index = 0; index < weights.size(); ++index)
+    for (std::size_t index = 0; index < Size; ++index)
     {
-        sum += (digits[index] - '0') * weights[index + offset];
+        sum += (digits[index] - '0') * weights[index];
     }
     return (sum % 11) % 10;
 }
@@ -58,17 +58,17 @@ bool isValidInn(const std::string_view value) noexcept
 
     if (value.size() == 10)
     {
-        constexpr std::array<int, 11> weights{
-            2, 4, 10, 3, 5, 9, 4, 6, 8, 0, 0};
-        return checksum(value, weights, 0) == value[9] - '0';
+        constexpr std::array<int, 9> weights{
+            2, 4, 10, 3, 5, 9, 4, 6, 8};
+        return checksum(value, weights) == value[9] - '0';
     }
 
     constexpr std::array<int, 11> firstWeights{
         7, 2, 4, 10, 3, 5, 9, 4, 6, 8, 0};
     constexpr std::array<int, 11> secondWeights{
         3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8};
-    const int first = checksum(value, firstWeights, 0);
-    const int second = checksum(value, secondWeights, 0);
+    const int first = checksum(value, firstWeights);
+    const int second = checksum(value, secondWeights);
     return first == value[10] - '0' && second == value[11] - '0';
 }
 
