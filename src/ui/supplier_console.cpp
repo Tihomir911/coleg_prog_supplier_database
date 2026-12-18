@@ -442,10 +442,36 @@ void SupplierConsole::addSupplier()
     models::SupplierInput supplier;
     supplier.name = readRequiredLine("Наименование (обязательно): ");
 
-    const std::string inn = readOptionalValidatedLine(
-        "ИНН: ", "Формат: 10 цифр (организация) или 12 цифр (ИП). "
-        "Шаблон: ___ ___ __ __ или ___ ___ ___ ___ (вводить без пробелов).",
-        input_validation::isValidInn);
+    std::string inn;
+    while (true)
+    {
+        output_ << ansi(mutedColor)
+                << "Формат ИНН:\\n"
+                << "  Организация — 10 цифр\\n"
+                << "  Пример: 7707083893\\n"
+                << "  Шаблон: XXXXXXXXXX\\n\\n"
+                << "  Индивидуальный предприниматель — 12 цифр\\n"
+                << "  Пример: 500100732259\\n"
+                << "  Шаблон: XXXXXXXXXXXX\\n"
+                << ansi(resetColor);
+
+        inn = readOptionalLine("ИНН: ");
+        if (inn.empty() || input_validation::isValidInn(inn))
+        {
+            break;
+        }
+
+        output_ << ansi(warningColor);
+        if (inn.size() != 10 && inn.size() != 12)
+        {
+            output_ << "Некорректный ИНН: требуется 10 или 12 цифр.";
+        }
+        else
+        {
+            output_ << "Некорректный ИНН: неверная контрольная сумма.";
+        }
+        output_ << " Повторите ввод.\\n" << ansi(resetColor);
+    }
     supplier.inn = makeOptional(inn);
 
     const std::string email = readOptionalValidatedLine(
