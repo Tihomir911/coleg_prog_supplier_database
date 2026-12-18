@@ -1,4 +1,5 @@
 #include "supplier_db/ui/supplier_console.hpp"
+#include "supplier_db/ui/input_validation.hpp"
 
 #include <charconv>
 #include <cstdlib>
@@ -288,16 +289,56 @@ bool SupplierConsole::readMenuChoice(int& choice)
 
 std::string SupplierConsole::readRequiredLine(const std::string_view prompt)
 {
-    output_ << prompt;
+    while (true)
+    {
+        output_ << prompt;
+        output_.flush();
 
+        std::string value;
+        if (!std::getline(input_, value))
+        {
+            return {};
+        }
+
+        const auto first = value.find_first_not_of(" \\t\\r\\n");
+        if (first != std::string::npos)
+        {
+            return value;
+        }
+
+        output_ << ansi(warningColor)
+                << "Поле не должно быть пустым. Повторите ввод.\n"
+                << ansi(resetColor);
+    }
+}
+
+std::string SupplierConsole::readOptionalLine(const std::string_view prompt)
+{
+    output_ << prompt;
+    output_.flush();
     std::string value;
     std::getline(input_, value);
     return value;
 }
 
-std::string SupplierConsole::readOptionalLine(const std::string_view prompt)
+std::string SupplierConsole::readOptionalValidatedLine(
+    const std::string_view prompt,
+    const std::string_view formatHint,
+    const bool (*validator)(std::string_view))
 {
-    return readRequiredLine(prompt);
+    while (true)
+    {
+        output_ << ansi(mutedColor) << formatHint << ansi(resetColor) << '\\n';
+        const std::string value = readOptionalLine(prompt);
+        if (value.empty() || validator(value))
+        {
+            return value;
+        }
+
+        output_ << ansi(warningColor)
+                << "Некорректный формат. Повторите ввод.\n"
+                << ansi(resetColor);
+    }
 }
 
 bool SupplierConsole::readPositiveId(
