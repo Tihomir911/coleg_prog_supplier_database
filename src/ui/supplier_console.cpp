@@ -487,27 +487,29 @@ void SupplierConsole::updateSupplierStatus()
         << "2. blocked (заблокирован)\n"
         << "3. archived (архив)\n";
 
-    const std::string value = readRequiredLine("Выберите статус: ");
-
     models::SupplierStatus status;
-    if (value == "1")
+    while (true)
     {
-        status = models::SupplierStatus::active;
-    }
-    else if (value == "2")
-    {
-        status = models::SupplierStatus::blocked;
-    }
-    else if (value == "3")
-    {
-        status = models::SupplierStatus::archived;
-    }
-    else
-    {
+        const std::string value = readRequiredLine("Выберите статус: ");
+        if (value == "1")
+        {
+            status = models::SupplierStatus::active;
+            break;
+        }
+        if (value == "2")
+        {
+            status = models::SupplierStatus::blocked;
+            break;
+        }
+        if (value == "3")
+        {
+            status = models::SupplierStatus::archived;
+            break;
+        }
+
         output_ << ansi(warningColor)
-                << "Неизвестный статус."
+                << "Выберите 1, 2 или 3. Повторите ввод."
                 << ansi(resetColor) << '\n';
-        return;
     }
 
     if (supplierService_.updateSupplierStatus(supplierId, status))
