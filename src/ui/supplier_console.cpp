@@ -428,9 +428,41 @@ void SupplierConsole::addSupplier()
 
     models::SupplierInput supplier;
     supplier.name = readRequiredLine("Наименование (обязательно): ");
-    supplier.inn = makeOptional(readOptionalLine("ИНН: "));
-    supplier.email = makeOptional(readOptionalLine("Электронная почта: "));
-    supplier.phone = makeOptional(readOptionalLine("Телефон: "));
+
+    const std::string inn = readOptionalValidatedLine(
+        "ИНН: ", "Формат: 10 цифр (организация) или 12 цифр (ИП).",
+        input_validation::isValidInn);
+    supplier.inn = makeOptional(inn);
+
+    const std::string email = readOptionalValidatedLine(
+        "Электронная почта: ", "Формат: name@example.com.",
+        input_validation::isValidEmail);
+    supplier.email = makeOptional(email);
+
+    while (true)
+    {
+        output_ << ansi(mutedColor)
+                << "Формат: +_ ___ ___-__-__ (пример: +7 999 123-45-67)."
+                << ansi(resetColor) << '\\n';
+        const std::string phone = readOptionalLine("Телефон: ");
+        if (phone.empty())
+        {
+            supplier.phone = std::nullopt;
+            break;
+        }
+
+        const auto normalized = input_validation::normalizePhone(phone);
+        if (normalized.has_value())
+        {
+            supplier.phone = *normalized;
+            break;
+        }
+
+        output_ << ansi(warningColor)
+                << "Номер должен содержать 10 цифр или 11 цифр с кодом 7/8. Повторите ввод."
+                << ansi(resetColor) << '\\n';
+    }
+
     supplier.address = makeOptional(readOptionalLine("Адрес: "));
 
     const std::int64_t supplierId =
