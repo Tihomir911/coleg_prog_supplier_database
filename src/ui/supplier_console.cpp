@@ -446,13 +446,13 @@ void SupplierConsole::addSupplier()
     while (true)
     {
         output_ << ansi(mutedColor)
-                << "Формат ИНН:\\n"
-                << "  Организация — 10 цифр\\n"
-                << "  Пример: 7707083893\\n"
-                << "  Шаблон: XXXXXXXXXX\\n\\n"
-                << "  Индивидуальный предприниматель — 12 цифр\\n"
-                << "  Пример: 500100732259\\n"
-                << "  Шаблон: XXXXXXXXXXXX\\n"
+                << "Формат ИНН:\n"
+                << "  Организация — 10 цифр\n"
+                << "  Пример: 7707083893\n"
+                << "  Шаблон: XXXXXXXXXX\n\n"
+                << "  Индивидуальный предприниматель — 12 цифр\n"
+                << "  Пример: 500100732259\n"
+                << "  Шаблон: XXXXXXXXXXXX\n"
                 << ansi(resetColor);
 
         inn = readOptionalLine("ИНН: ");
@@ -470,7 +470,7 @@ void SupplierConsole::addSupplier()
         {
             output_ << "Некорректный ИНН: неверная контрольная сумма.";
         }
-        output_ << " Повторите ввод.\\n" << ansi(resetColor);
+        output_ << " Повторите ввод.\n" << ansi(resetColor);
     }
     supplier.inn = makeOptional(inn);
 
