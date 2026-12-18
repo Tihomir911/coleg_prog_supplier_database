@@ -29,6 +29,10 @@ private:
     [[nodiscard]] bool readMenuChoice(int& choice);
     [[nodiscard]] std::string readRequiredLine(std::string_view prompt);
     [[nodiscard]] std::string readOptionalLine(std::string_view prompt);
+    [[nodiscard]] std::string readOptionalValidatedLine(
+        std::string_view prompt,
+        std::string_view formatHint,
+        bool (*validator)(std::string_view));
     [[nodiscard]] bool readPositiveId(std::string_view prompt, std::int64_t& id);
     [[nodiscard]] bool readScore(int& score);
 
