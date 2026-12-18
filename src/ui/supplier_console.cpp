@@ -443,7 +443,8 @@ void SupplierConsole::addSupplier()
     supplier.name = readRequiredLine("Наименование (обязательно): ");
 
     const std::string inn = readOptionalValidatedLine(
-        "ИНН: ", "Формат: 10 цифр (организация) или 12 цифр (ИП).",
+        "ИНН: ", "Формат: 10 цифр (организация) или 12 цифр (ИП). "
+        "Шаблон: ___ ___ __ __ или ___ ___ ___ ___ (вводить без пробелов).",
         input_validation::isValidInn);
     supplier.inn = makeOptional(inn);
 
