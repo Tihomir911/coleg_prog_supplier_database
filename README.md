@@ -75,6 +75,12 @@ The main relationships connect suppliers with their contacts, offers, contracts,
 
 The schema also inserts three fictional supplier records and one sample rating for local demonstration.
 
+### Data integrity
+
+The database uses identity columns for generated primary keys and foreign keys to maintain references between related records. Unique constraints prevent duplicate supplier INNs, category names, request numbers, and contract numbers within the same supplier. Check constraints validate supplier and contract statuses, non-empty required names, rating scores from 1 to 5, non-negative prices, and positive purchase quantities.
+
+Indexes are defined for fields used by common lookups and relationship navigation, including supplier names and statuses, contract supplier IDs, request statuses, rating supplier IDs, product categories, and delivery references. These database-level rules complement application validation and help keep stored data consistent.
+
 ## Build requirements
 
 On Pop!_OS / Ubuntu:
