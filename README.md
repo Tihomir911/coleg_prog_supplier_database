@@ -56,20 +56,24 @@ Database writes use transactions. User values are passed as query parameters rat
 
 ## Database model
 
-The schema is stored in [database/schema.sql](database/schema.sql) and creates the following tables:
+The schema is stored in [database/schema.sql](database/schema.sql) and creates ten related tables:
 
-1. suppliers
-2. contact_persons
-3. product_categories
-4. products
-5. supplier_products
-6. contracts
-7. purchase_requests
-8. purchase_items
-9. deliveries
-10. supplier_ratings
+| Table | Purpose |
+| --- | --- |
+| `suppliers` | Supplier details, contacts, and current status |
+| `contact_persons` | Contact people associated with suppliers |
+| `product_categories` | Product category directory |
+| `products` | Product names, units, and category references |
+| `supplier_products` | Supplier offers, prices, currencies, and lead times |
+| `contracts` | Contract details and validity periods |
+| `purchase_requests` | Purchase request headers |
+| `purchase_items` | Products and quantities included in purchase requests |
+| `deliveries` | Delivery dates, status, and related contract or request |
+| `supplier_ratings` | Supplier scores, comments, and rating timestamps |
 
-The schema includes primary and foreign keys, uniqueness rules, status checks, non-negative price constraints, rating limits, and indexes for frequently queried fields. It also inserts three fictional supplier records and one sample rating for local demonstration.
+The main relationships connect suppliers with their contacts, offers, contracts, and ratings. Products are linked to categories and supplier offers, while purchase requests contain individual purchase items. Deliveries can reference a contract and a purchase request. These relationships are implemented with foreign keys in the SQL schema.
+
+The schema also inserts three fictional supplier records and one sample rating for local demonstration.
 
 ## Build requirements
 
