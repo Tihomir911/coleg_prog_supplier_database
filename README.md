@@ -31,6 +31,16 @@ The SQL data model contains ten related tables for suppliers, contacts, product 
 
 Role-based authentication and separate interfaces for procurement specialists, suppliers, and administrators belong to the target model and are not implemented in this prototype.
 
+### Typical application workflow
+
+1. Prepare PostgreSQL and create the application database and role.
+2. Apply the SQL schema from `database/schema.sql`.
+3. Configure the connection string through `SUPPLIER_DB_CONN`.
+4. Build and launch the console application.
+5. Use the menu to view, search, register, and update supplier records.
+
+The repository is an educational prototype. Use a separate test database for experiments and do not load fictional demonstration records into a production database.
+
 ## Technology stack
 
 | Technology | Purpose |
