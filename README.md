@@ -70,26 +70,28 @@ The schema is stored in [database/schema.sql](database/schema.sql) and creates t
 
 | Table | Purpose |
 | --- | --- |
-| `suppliers` | Supplier details, contacts, and current status |
+| `suppliers` | Supplier details and current status |
 | `contact_persons` | Contact people associated with suppliers |
 | `product_categories` | Product category directory |
 | `products` | Product names, units, and category references |
 | `supplier_products` | Supplier offers, prices, currencies, and lead times |
-| `contracts` | Contract details and validity periods |
-| `purchase_requests` | Purchase request headers |
-| `purchase_items` | Products and quantities included in purchase requests |
+| `contracts` | Contract details, amounts, statuses, and validity periods |
+| `purchase_requests` | Purchase request headers and initiators |
+| `purchase_items` | Products, quantities, and expected prices in requests |
 | `deliveries` | Delivery dates, status, and related contract or request |
 | `supplier_ratings` | Supplier scores, comments, and rating timestamps |
 
 The main relationships connect suppliers with their contacts, offers, contracts, and ratings. Products are linked to categories and supplier offers, while purchase requests contain individual purchase items. Deliveries can reference a contract and a purchase request. These relationships are implemented with foreign keys in the SQL schema.
 
-The schema also inserts three fictional supplier records and one sample rating for local demonstration.
-
 ### Data integrity
 
-The database uses identity columns for generated primary keys and foreign keys to maintain references between related records. Unique constraints prevent duplicate supplier INNs, category names, request numbers, and contract numbers within the same supplier. Check constraints validate supplier and contract statuses, non-empty required names, rating scores from 1 to 5, non-negative prices, and positive purchase quantities.
+The database uses identity columns for generated primary keys and foreign keys to maintain references between related records. Unique constraints prevent duplicate supplier INNs, category names, request numbers, and contract numbers within the same supplier. Check constraints validate supplier and contract statuses, non-empty required names, rating scores from 1 to 5, non-negative prices, positive purchase quantities, and the order of contract dates.
 
 Indexes are defined for fields used by common lookups and relationship navigation, including supplier names and statuses, contract supplier IDs, request statuses, rating supplier IDs, product categories, and delivery references. These database-level rules complement application validation and help keep stored data consistent.
+
+### Demonstration data
+
+The schema inserts three fictional supplier records and one sample rating for local demonstration. The email addresses use the reserved `example.com` domain and the records are not real organizations. Review and remove these rows before using the database for any non-demonstration purpose. Reapplying the schema does not recreate the tables when they already exist; the demonstration inserts are guarded against adding the same sample records repeatedly.
 
 ## Build requirements
 
